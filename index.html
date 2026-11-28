@@ -14,11 +14,96 @@
             radial-gradient(circle at 80% 80%, #3d2e22 0%, transparent 60%);
         min-height: 100vh;
         display: flex;
+        flex-direction: column;
         align-items: center;
         justify-content: center;
         font-family: 'Times New Roman', Times, Georgia, serif;
         padding: 16px;
-        overflow-x: hidden;
+        overflow: hidden;
+        position: relative;
+    }
+
+    /* ===== HỌA TIẾT TRANG TRÍ XUNG QUANH ===== */
+    .desktop-decor {
+        position: absolute;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 20px;
+        color: #d6b282;
+        opacity: 0.3;
+        pointer-events: none;
+        z-index: 0;
+        transition: opacity 0.5s ease;
+    }
+
+    .desktop-decor.left {
+        left: 5%;
+        top: 50%;
+        transform: translateY(-50%);
+        width: clamp(80px, 15vw, 200px);
+    }
+    .desktop-decor.right {
+        right: 5%;
+        top: 50%;
+        transform: translateY(-50%);
+        width: clamp(80px, 15vw, 200px);
+    }
+    .decor-line {
+        width: 1px;
+        height: 100px;
+        background: linear-gradient(to bottom, transparent, #d6b282, transparent);
+    }
+    .decor-text {
+        writing-mode: vertical-rl;
+        text-orientation: mixed;
+        font-size: clamp(14px, 2vw, 20px);
+        letter-spacing: 8px;
+        text-transform: uppercase;
+        color: #d6b282;
+        font-weight: 500;
+    }
+    .decor-icon {
+        font-size: clamp(20px, 3vw, 30px);
+    }
+
+    /* Mobile: Trang trí trên/dưới với phong cách Fine Dining */
+    .mobile-decor {
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        color: #d6b282;
+        opacity: 0.4;
+        pointer-events: none;
+        z-index: 0;
+        width: 100%;
+        gap: 8px;
+    }
+    .mobile-decor .m-line {
+        width: 60%;
+        max-width: 200px;
+        height: 1px;
+        background: linear-gradient(to right, transparent, #d6b282, transparent);
+    }
+    .mobile-decor .m-text {
+        font-size: 11px;
+        letter-spacing: 6px;
+        text-transform: uppercase;
+        color: #d6b282;
+        font-weight: 500;
+    }
+    .mobile-decor .m-icon {
+        font-size: 14px;
+    }
+
+    @media (max-width: 768px) {
+        .desktop-decor { display: none; }
+        .mobile-decor { display: flex; }
+        
+        .mobile-decor.top { margin-bottom: 24px; }
+        .mobile-decor.bottom { margin-top: 24px; }
     }
 
     /* ===== KHUNG SÁCH ===== */
@@ -31,6 +116,7 @@
         justify-content: center;
         align-items: center;
         transition: max-width 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+        z-index: 10;
     }
 
     .book-scene:not(.opened) {
@@ -543,7 +629,6 @@
         transform: scale(0.95);
     }
 
-    /* Nút ẩn (khi ở trang đầu/cuối) */
     .nav-btn.hidden {
         opacity: 0;
         pointer-events: none;
@@ -688,6 +773,31 @@
 </head>
 <body>
 
+<!-- Họa tiết trang trí Desktop bên trái -->
+<div class="desktop-decor left">
+    <div class="decor-icon">✦</div>
+    <div class="decor-line"></div>
+    <div class="decor-text">Est. 2025</div>
+    <div class="decor-line"></div>
+    <div class="decor-icon">✦</div>
+</div>
+
+<!-- Họa tiết trang trí Desktop bên phải -->
+<div class="desktop-decor right">
+    <div class="decor-icon">✦</div>
+    <div class="decor-line"></div>
+    <div class="decor-text">Fine Dining</div>
+    <div class="decor-line"></div>
+    <div class="decor-icon">✦</div>
+</div>
+
+<!-- Họa tiết trang trí Mobile (Trên) -->
+<div class="mobile-decor top">
+    <div class="m-line"></div>
+    <div class="m-text">Fine Dining</div>
+    <div class="m-line"></div>
+</div>
+
 <div class="book-scene" id="bookScene">
     <div class="book" id="book">
 
@@ -746,6 +856,13 @@
     </div>
 </div>
 
+<!-- Họa tiết trang trí Mobile (Dưới) -->
+<div class="mobile-decor bottom">
+    <div class="m-line"></div>
+    <div class="m-icon">❖</div>
+    <div class="m-line"></div>
+</div>
+
 <script>
 (function () {
     const ICONS = {
@@ -765,7 +882,6 @@
         cocktail: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2h8l-2 10H10L8 2z"/><path d="M12 12v8"/><path d="M8 20h8"/><path d="m14 5-4 4"/></svg>`
     };
 
-    // Dữ liệu menu đã được sắp xếp giá từ cao xuống thấp
     const pagesData = [
         {
             icon: ICONS.intro, title: 'Lời Ngỏ', subtitle: 'Welcome to our table', type: 'intro',
