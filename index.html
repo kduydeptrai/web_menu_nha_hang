@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+<title>Menu HMB Agency</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+        background: #2b2119;
+        background-image:
+            radial-gradient(circle at 30% 20%, #4a382a 0%, #2b2119 70%),
+            radial-gradient(circle at 80% 80%, #3d2e22 0%, transparent 60%);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: 'Times New Roman', Times, Georgia, serif;
+        padding: 16px;
+        overflow-x: hidden;
+    }
+
+    /* ===== KHUNG SÁCH ===== */
+    .book-scene {
+        perspective: 3000px;
+        perspective-origin: 50% 40%;
+        width: 100%;
+        max-width: 1060px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        transition: max-width 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+
+    .book-scene:not(.opened) {
+        max-width: 480px;
+    }
+
+    .book {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 1 / 1.45;
+        transform-style: preserve-3d;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+        transition: aspect-ratio 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+
+    .book-scene.opened .book {
+        aspect-ratio: 1.55 / 1;
+        cursor: default;
+    }
+
+    /* ===== GÁY SÁCH ===== */
+    .book-spine {
+        position: absolute;
+        left: 50%;
+        top: 0;
+        width: 30px;
+        height: 100%;
+        transform: translateX(-50%);
+        background: linear-gradient(90deg,
+            #3a281c 0%, #6b4c35 20%, #8a6649 45%,
+            #6b4c35 75%, #3a281c 100%);
+        border-radius: 6px;
+        z-index: 2;
+        box-shadow:
+            inset 0 0 16px rgba(0,0,0,0.7),
+            0 0 30px rgba(0,0,0,0.55);
+        opacity: 0;
+        transition: opacity 0.5s ease 0.2s;
+        pointer-events: none;
+    }
+    .book-scene.opened .book-spine { opacity: 1; }
+
+    .book-spine::before,
+    .book-spine::after {
+        content: '';
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 2px;
+        background: repeating-linear-gradient(
+            to bottom,
+            #d8c1a4 0px, #d8c1a4 6px,
+            transparent 6px, transparent 14px
+        );
+        opacity: 0.5;
+    }
+    .book-spine::before { top: 8%; height: 36%; }
+    .book-spine::after { bottom: 8%; height: 36%; }
+
+    /* ===== BÌA SÁCH ===== */
+    .book-cover {
+        position: absolute;
+        inset: 0;
+        border-radius: 8px 16px 16px 8px;
+        background:
+            radial-gradient(circle at 25% 20%, rgba(255,220,180,0.14) 0%, transparent 50%),
+            linear-gradient(135deg, #4e3728 0%, #6b4a33 40%, #503a2a 100%);
+        box-shadow:
+            0 30px 60px -18px rgba(0,0,0,0.8),
+            0 12px 28px -10px rgba(0,0,0,0.6),
+            inset 0 0 0 1px rgba(255, 225, 190, 0.18),
+            inset 0 0 60px rgba(0,0,0,0.45);
+        z-index: 20;
+        transform-origin: left center;
+        transition:
+            transform 0.85s cubic-bezier(0.45, 0.05, 0.2, 1),
+            opacity 0.4s ease 0.45s,
+            box-shadow 0.6s;
+        backface-visibility: hidden;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 8% 10%;
+        overflow: hidden;
+    }
+
+    .book-cover::before {
+        content: '';
+        position: absolute;
+        inset: 14px;
+        border: 1.5px solid rgba(214, 178, 130, 0.55);
+        border-radius: 6px 12px 12px 6px;
+        pointer-events: none;
+    }
+    .book-cover::after {
+        content: '';
+        position: absolute;
+        inset: 22px;
+        border: 1px solid rgba(214, 178, 130, 0.28);
+        border-radius: 4px 10px 10px 4px;
+        pointer-events: none;
+    }
+
+    .cover-inner {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: clamp(8px, 2vw, 18px);
+    }
+
+    .cover-emblem {
+        width: clamp(40px, 10vw, 60px);
+        height: clamp(40px, 10vw, 60px);
+        color: #e5c79c;
+        filter: drop-shadow(0 4px 8px rgba(0,0,0,0.5));
+    }
+
+    .cover-title {
+        font-family: 'Times New Roman', Times, Georgia, serif;
+        font-size: clamp(32px, 8vw, 50px);
+        letter-spacing: clamp(4px, 1.5vw, 10px);
+        color: #f2dcb9;
+        text-transform: uppercase;
+        font-weight: 600;
+        text-shadow:
+            0 2px 4px rgba(0,0,0,0.65),
+            0 0 22px rgba(255, 205, 140, 0.28);
+    }
+
+    .cover-divider {
+        width: clamp(70px, 20vw, 140px);
+        height: 1.5px;
+        background: linear-gradient(90deg, transparent, #d6b282 20%, #f0d9b5 50%, #d6b282 80%, transparent);
+        position: relative;
+    }
+    .cover-divider::after {
+        content: '❖';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        color: #e5c79c;
+        font-size: clamp(11px, 2.4vw, 16px);
+        background: #57402e;
+        padding: 0 8px;
+    }
+
+    .cover-sub {
+        font-size: clamp(10px, 2.4vw, 14px);
+        letter-spacing: clamp(2px, 0.8vw, 5px);
+        color: #cdb491;
+        text-transform: uppercase;
+    }
+
+    .cover-hint {
+        position: absolute;
+        bottom: clamp(18px, 4vw, 38px);
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 3;
+        font-size: clamp(10px, 2.4vw, 13px);
+        letter-spacing: 2px;
+        color: #f0dcbe;
+        background: rgba(0,0,0,0.3);
+        border: 1px solid rgba(214,178,130,0.45);
+        padding: 7px 20px;
+        border-radius: 30px;
+        white-space: nowrap;
+        animation: pulseHint 2.4s ease-in-out infinite;
+        backdrop-filter: blur(2px);
+    }
+
+    @keyframes pulseHint {
+        0%, 100% { opacity: 0.72; transform: translateX(-50%) translateY(0); }
+        50% { opacity: 1; transform: translateX(-50%) translateY(-4px); }
+    }
+
+    .book-scene.opened .book-cover {
+        transform: rotateY(-178deg);
+        opacity: 0;
+        pointer-events: none;
+        box-shadow: none;
+        transition:
+            transform 0.85s cubic-bezier(0.45, 0.05, 0.2, 1),
+            opacity 0.4s ease 0.45s;
+    }
+
+    /* ===== TRANG SÁCH ===== */
+    .book-pages {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        border-radius: 8px 14px 14px 8px;
+        z-index: 5;
+        opacity: 0;
+        visibility: hidden; 
+        transition: opacity 0.3s ease, visibility 0.3s;
+        pointer-events: none;
+        transform-style: preserve-3d;
+    }
+
+    .book-scene.opened .book-pages {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        transition: opacity 0.4s ease 0.4s, visibility 0s 0.4s;
+    }
+
+    .page {
+        flex: 1;
+        position: relative;
+        background:
+            linear-gradient(90deg, rgba(0,0,0,0.06) 0%, transparent 6%),
+            #fbf5ec;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        padding: clamp(18px, 3vw, 34px) clamp(16px, 2.8vw, 32px) clamp(50px, 7vw, 60px);
+    }
+
+    .page-left {
+        border-radius: 8px 0 0 14px;
+        box-shadow:
+            inset -22px 0 30px -22px rgba(90, 60, 35, 0.28),
+            inset 1px 0 0 rgba(255,255,255,0.8);
+    }
+
+    .page-right {
+        border-radius: 0 14px 14px 0;
+        box-shadow:
+            inset 22px 0 30px -22px rgba(90, 60, 35, 0.28),
+            inset -1px 0 0 rgba(255,255,255,0.8);
+    }
+
+    .page::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background-image:
+            radial-gradient(circle at 20% 30%, rgba(180,140,100,0.045) 0%, transparent 55%),
+            radial-gradient(circle at 75% 70%, rgba(180,140,100,0.04) 0%, transparent 55%);
+        border-radius: inherit;
+    }
+
+    /* ===== LẬT TRANG ===== */
+    .flip-layer {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: 50%;
+        z-index: 15;
+        pointer-events: none;
+        transform-style: preserve-3d;
+        display: none;
+    }
+
+    .flip-layer.active { display: block; }
+
+    .flip-layer.from-right {
+        right: 0;
+        transform-origin: left center;
+    }
+
+    .flip-layer.from-left {
+        left: 0;
+        transform-origin: right center;
+    }
+
+    .flip-face {
+        position: absolute;
+        inset: 0;
+        background:
+            linear-gradient(90deg, rgba(0,0,0,0.08) 0%, transparent 8%),
+            #fbf5ec;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        padding: clamp(18px, 3vw, 34px) clamp(16px, 2.8vw, 32px) clamp(50px, 7vw, 60px);
+        backface-visibility: hidden;
+        -webkit-backface-visibility: hidden;
+        border-radius: 0 14px 14px 0;
+        box-shadow:
+            inset 22px 0 30px -22px rgba(90, 60, 35, 0.28),
+            inset -1px 0 0 rgba(255,255,255,0.8);
+    }
+
+    .flip-layer.from-left .flip-face {
+        border-radius: 8px 0 0 14px;
+        box-shadow:
+            inset -22px 0 30px -22px rgba(90, 60, 35, 0.28),
+            inset 1px 0 0 rgba(255,255,255,0.8);
+    }
+
+    .flip-face.back {
+        transform: rotateY(180deg);
+        background:
+            linear-gradient(-90deg, rgba(0,0,0,0.12) 0%, transparent 10%),
+            #f6eee2;
+    }
+
+    .flip-face::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background-image:
+            radial-gradient(circle at 20% 30%, rgba(180,140,100,0.045) 0%, transparent 55%),
+            radial-gradient(circle at 75% 70%, rgba(180,140,100,0.04) 0%, transparent 55%);
+        border-radius: inherit;
+    }
+
+    .flip-shadow {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: 50%;
+        z-index: 14;
+        pointer-events: none;
+        opacity: 0;
+        background: linear-gradient(90deg, rgba(0,0,0,0.35), transparent);
+    }
+    .flip-shadow.from-right { right: 0; }
+    .flip-shadow.from-left { left: 0; background: linear-gradient(-90deg, rgba(0,0,0,0.35), transparent); }
+
+    @keyframes flipRightToLeft {
+        0%   { transform: rotateY(0deg); }
+        100% { transform: rotateY(-180deg); }
+    }
+    @keyframes flipLeftToRight {
+        0%   { transform: rotateY(0deg); }
+        100% { transform: rotateY(180deg); }
+    }
+    @keyframes shadowFadeIn {
+        0% { opacity: 0; }
+        30% { opacity: 0.6; }
+        70% { opacity: 0.6; }
+        100% { opacity: 0; }
+    }
+
+    /* ===== NỘI DUNG TRANG ===== */
+    .page-content {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        position: relative;
+        z-index: 1;
+    }
+
+    .page-head {
+        text-align: center;
+        margin-bottom: clamp(10px, 2vw, 20px);
+        flex-shrink: 0;
+    }
+
+    .page-head .category-icon {
+        width: clamp(28px, 5vw, 40px);
+        height: clamp(28px, 5vw, 40px);
+        margin: 0 auto 6px;
+        display: block;
+        color: #b86b59;
+        filter: drop-shadow(0 2px 3px rgba(120, 85, 55, 0.15));
+    }
+
+    .page-head h2 {
+        font-family: 'Times New Roman', Times, Georgia, serif;
+        font-size: clamp(18px, 3.2vw, 24px);
+        color: #5a3d29;
+        letter-spacing: clamp(2px, 0.8vw, 5px);
+        font-weight: 600;
+        text-transform: uppercase;
+        margin-bottom: 2px;
+    }
+
+    .page-head .sub {
+        font-size: clamp(10px, 1.8vw, 12px);
+        color: #a5886c;
+        font-style: italic;
+        letter-spacing: 1px;
+        font-family: 'Times New Roman', Times, Georgia, serif;
+    }
+
+    .page-head .rule {
+        width: 60%;
+        height: 1px;
+        margin: clamp(6px, 1.4vw, 12px) auto 0;
+        background: linear-gradient(90deg, transparent, #d8c0a5 30%, #d8c0a5 70%, transparent);
+        position: relative;
+    }
+    .page-head .rule::after {
+        content: '❦';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font-size: clamp(8px, 1.6vw, 11px);
+        color: #c9ac8b;
+        background: #fbf5ec;
+        padding: 0 8px;
+        line-height: 1;
+    }
+
+    .dish-list {
+        flex: 1;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: clamp(8px, 1.6vw, 14px);
+        padding-right: 4px;
+    }
+
+    .dish {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: clamp(13px, 2.2vw, 16px);
+        color: #402d1f;
+        line-height: 1.3;
+        font-family: 'Times New Roman', Times, Georgia, serif;
+    }
+
+    .dish-icon {
+        width: clamp(16px, 3vw, 22px);
+        height: clamp(16px, 3vw, 22px);
+        flex-shrink: 0;
+        color: #b86b59;
+        opacity: 0.85;
+    }
+
+    .dish .d-name {
+        font-weight: 500;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 55%;
+    }
+
+    .dish .d-dots {
+        flex: 1;
+        border-bottom: 1.5px dotted #d6c2ac;
+        margin-bottom: 4px;
+        min-width: 10px;
+    }
+
+    .dish .d-price {
+        font-weight: 600;
+        color: #a85834;
+        white-space: nowrap;
+        font-size: clamp(12px, 2vw, 15px);
+    }
+
+    .dish-tag {
+        display: inline-block;
+        font-size: clamp(8px, 1.4vw, 10px);
+        background: #ece0d1;
+        color: #7d5e42;
+        padding: 1px 6px;
+        border-radius: 20px;
+        letter-spacing: 0.4px;
+        font-weight: 400;
+        vertical-align: middle;
+        margin-left: 3px;
+        white-space: nowrap;
+        font-family: 'Times New Roman', Times, Georgia, serif;
+    }
+
+    /* ===== ĐIỀU HƯỚNG TRANG ===== */
+    .page-nav {
+        position: absolute;
+        bottom: clamp(10px, 2vw, 18px);
+        left: 0;
+        right: 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 clamp(16px, 3vw, 30px);
+        z-index: 30;
+        pointer-events: none;
+    }
+
+    .nav-btn {
+        pointer-events: auto;
+        width: clamp(32px, 6vw, 42px);
+        height: clamp(32px, 6vw, 42px);
+        border-radius: 50%;
+        border: 1px solid rgba(180, 140, 100, 0.55);
+        background: rgba(251, 245, 236, 0.96);
+        color: #7a5941;
+        font-size: clamp(14px, 3vw, 18px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+        transition: background 0.2s, transform 0.15s, opacity 0.25s;
+        -webkit-tap-highlight-color: transparent;
+        font-family: 'Times New Roman', Times, Georgia, serif;
+    }
+
+    .nav-btn:hover {
+        background: #fff;
+        transform: scale(1.08);
+    }
+    .nav-btn:active {
+        transform: scale(0.95);
+    }
+
+    /* Nút ẩn (khi ở trang đầu/cuối) */
+    .nav-btn.hidden {
+        opacity: 0;
+        pointer-events: none;
+        visibility: hidden;
+    }
+
+    .close-btn {
+        position: absolute;
+        top: 12px;
+        right: 14px;
+        z-index: 40;
+        width: clamp(28px, 6vw, 36px);
+        height: clamp(28px, 6vw, 36px);
+        border-radius: 50%;
+        border: 1px solid rgba(180, 140, 100, 0.5);
+        background: rgba(251, 245, 236, 0.94);
+        color: #7a5941;
+        font-size: clamp(14px, 3.5vw, 18px);
+        line-height: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.16);
+        opacity: 0;
+        visibility: hidden;
+        transform: scale(0.7);
+        transition: opacity 0.3s, transform 0.3s, background 0.2s;
+        pointer-events: none;
+    }
+
+    .book-scene.opened .close-btn {
+        opacity: 1;
+        visibility: visible;
+        transform: scale(1);
+        pointer-events: auto;
+        transition-delay: 0.6s;
+    }
+
+    .close-btn:hover { background: #fff; }
+
+    .dish-list::-webkit-scrollbar { width: 4px; }
+    .dish-list::-webkit-scrollbar-track { background: transparent; }
+    .dish-list::-webkit-scrollbar-thumb {
+        background: #d3bda7;
+        border-radius: 10px;
+    }
+
+    /* ============================================================
+       RESPONSIVE: CHUYỂN SANG 1 TRANG DUY NHẤT TRÊN MOBILE
+       ============================================================ */
+    @media (max-width: 768px) {
+        body { padding: 8px; }
+        
+        .book-scene:not(.opened) { max-width: 90vw; }
+        
+        .book-scene.opened .book {
+            aspect-ratio: 1 / 1.45;
+            max-width: 90vw;
+        }
+
+        .book-spine { display: none; }
+        .book-pages { flex-direction: column; }
+        .page-left { display: none !important; }
+
+        .page-right {
+            border-radius: 8px 14px 14px 8px;
+            box-shadow:
+                inset -8px 0 14px -8px rgba(90, 60, 35, 0.15),
+                inset 1px 0 0 rgba(255,255,255,0.8);
+        }
+
+        .page-right .page-nav {
+            padding: 0 16px;
+            bottom: 12px;
+        }
+
+        #prevBtnRightMobile { display: flex !important; }
+        
+        .flip-layer.from-right, 
+        .flip-layer.from-left,
+        .flip-shadow {
+            display: none !important; 
+        }
+
+        .mobile-flip-layer {
+            position: absolute;
+            inset: 0;
+            z-index: 15;
+            pointer-events: none;
+            display: none;
+            transform-origin: left center;
+            border-radius: 8px 14px 14px 8px;
+            background: #fbf5ec;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        
+        .mobile-flip-layer.active {
+            display: block;
+        }
+
+        .mobile-flip-face {
+            position: absolute;
+            inset: 0;
+            background: #fbf5ec;
+            border-radius: 8px 14px 14px 8px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            padding: 18px 16px 56px;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+
+        .mobile-flip-face.back {
+            transform: rotateY(180deg);
+            background: #f6eee2;
+        }
+
+        @keyframes mobileFlipNext {
+            0%   { transform: rotateY(0deg); }
+            100% { transform: rotateY(-180deg); }
+        }
+
+        @keyframes mobileFlipPrev {
+            0%   { transform: rotateY(0deg); }
+            100% { transform: rotateY(180deg); }
+        }
+
+        .page { padding: 18px 16px 56px; }
+        .dish .d-name { max-width: 50%; }
+    }
+
+    @media (max-width: 480px) {
+        .page { padding: 14px 12px 56px; }
+        .dish { font-size: 13px; gap: 6px; }
+        .dish-icon { width: 16px; height: 16px; }
+        .dish .d-price { font-size: 12px; }
+        .page-head h2 { font-size: 18px; }
+    }
+</style>
+</head>
+<body>
+
+<div class="book-scene" id="bookScene">
+    <div class="book" id="book">
+
+        <!-- 2 trang tĩnh (Desktop) / 1 trang (Mobile) -->
+        <div class="book-pages">
+            <!-- TRANG TRÁI (Bị ẩn trên mobile) -->
+            <div class="page page-left">
+                <div class="page-content" id="pageLeftContent"></div>
+                <div class="page-nav">
+                    <button class="nav-btn" id="prevBtnLeft" aria-label="Trang trước">‹</button>
+                    <div style="width: 32px;"></div>
+                </div>
+            </div>
+
+            <!-- TRANG PHẢI (Hiển thị trên cả Desktop và Mobile) -->
+            <div class="page page-right">
+                <div class="page-content" id="pageRightContent"></div>
+                <div class="page-nav">
+                    <button class="nav-btn" id="prevBtnRightMobile" style="display: none;" aria-label="Trang trước">‹</button>
+                    <div style="width: 32px;" id="spacerRight"></div>
+                    <button class="nav-btn" id="nextBtnRight" aria-label="Trang sau">›</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Layer lật trang (Desktop) -->
+        <div class="flip-layer" id="flipLayer">
+            <div class="flip-face front" id="flipFront"></div>
+            <div class="flip-face back" id="flipBack"></div>
+        </div>
+        <div class="flip-shadow" id="flipShadow"></div>
+
+        <!-- Layer lật trang (Mobile - Chỉ lật 1 trang, không bóng đổ) -->
+        <div class="mobile-flip-layer" id="mobileFlipLayer">
+            <div class="mobile-flip-face front" id="mobileFlipFront"></div>
+            <div class="mobile-flip-face back" id="mobileFlipBack"></div>
+        </div>
+
+        <!-- Gáy (Ẩn trên mobile) -->
+        <div class="book-spine"></div>
+
+        <!-- Bìa -->
+        <div class="book-cover" id="bookCover">
+            <div class="cover-inner">
+                <svg class="cover-emblem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                </svg>
+                <div class="cover-title">HMB Agency</div>
+                <div class="cover-divider"></div>
+                <div class="cover-sub">Menu · 2025</div>
+            </div>
+            <div class="cover-hint">✧ Nhấn để mở menu ✧</div>
+        </div>
+
+        <button class="close-btn" id="closeBtn" aria-label="Đóng sách">✕</button>
+    </div>
+</div>
+
+<script>
+(function () {
+    const ICONS = {
+        intro: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21a9 9 0 0 0 9-9 9 9 0 0 0-9-9 9 9 0 0 0-9 9 9 9 0 0 0 9 9z"/><path d="M12 8v8M8 12h8"/></svg>`,
+        starter: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a5 5 0 0 1 5 5c0 2.5-2 4.5-5 4.5S7 9.5 7 7a5 5 0 0 1 5-5z"/><path d="M7 14h10l-1.5 6h-7L7 14z"/></svg>`,
+        main: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>`,
+        soup: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 16 0H4z"/><path d="M4 12v4a4 4 0 0 0 4 4h8a4 4 0 0 0 4-4v-4"/><path d="M8 8v2M12 6v4M16 8v2"/></svg>`,
+        dessert: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v2M8 6h8l1 4H7l1-4z"/><path d="M7 10v6a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-6"/><path d="M9 14h6M12 14v4"/></svg>`,
+        drink: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h12l-2 10H8L6 2z"/><path d="M6 12h12"/><path d="M12 12v8"/><path d="M8 20h8"/></svg>`,
+        wine: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2h8l1 8c0 3-2 5-5 5s-5-2-5-5l1-8z"/><path d="M12 15v5"/><path d="M8 20h8"/></svg>`,
+        heart: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`,
+        leaf: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>`,
+        fish: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 12c.94-2.34 3.55-4 6.5-4s5.56 1.66 6.5 4c-.94 2.34-3.55 4-6.5 4s-5.56-1.66-6.5-4Z"/><path d="M18 12v.5"/><path d="M15 9.5c1.5 1 1.5 4 0 5"/><path d="M6.5 12 2 8v8l4.5-4Z"/></svg>`,
+        meat: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 0 0-10 10 10 10 0 0 0 10 10 10 10 0 0 0 10-10A10 10 0 0 0 12 2z"/><path d="M8 12h8"/><path d="M12 8v8"/></svg>`,
+        noodle: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v10M8 2v10M16 2v10"/><path d="M5 14h14a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 1 2-2z"/><path d="M8 20v2M16 20v2"/></svg>`,
+        coffee: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><path d="M6 2v2M10 2v2M14 2v2"/></svg>`,
+        cocktail: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2h8l-2 10H10L8 2z"/><path d="M12 12v8"/><path d="M8 20h8"/><path d="m14 5-4 4"/></svg>`
+    };
+
+    // Dữ liệu menu đã được sắp xếp giá từ cao xuống thấp
+    const pagesData = [
+        {
+            icon: ICONS.intro, title: 'Lời Ngỏ', subtitle: 'Welcome to our table', type: 'intro',
+            content: { text1: 'Mỗi món ăn là một câu chuyện nhỏ,<br>được chăm chút từ nguyên liệu tươi ngon<br>và tấm lòng của người đầu bếp.', ornament: '✦ ✦ ✦', text2: 'Chúc quý khách một bữa ăn ấm áp<br>và thật nhiều niềm vui.' }
+        },
+        {
+            icon: ICONS.starter, title: 'Khai Vị', subtitle: 'Appetizers', type: 'list',
+            items: [
+                { name: 'Chả giò hải sản', price: '95.000đ', tag: 'Đặc biệt', icon: ICONS.fish },
+                { name: 'Bánh xếp hải sản', price: '90.000đ', tag: '', icon: ICONS.fish },
+                { name: 'Salad trộn', price: '85.000đ', tag: 'Khai vị', icon: ICONS.leaf },
+                { name: 'Gỏi cuốn tôm', price: '80.000đ', tag: '', icon: ICONS.fish },
+                { name: 'Bruschetta cà chua', price: '75.000đ', tag: '', icon: ICONS.leaf },
+                { name: 'Súp bí đỏ', price: '70.000đ', tag: '', icon: ICONS.leaf },
+                { name: 'Khoai tây chiên', price: '55.000đ', tag: '', icon: ICONS.leaf },
+            ]
+        },
+        {
+            icon: ICONS.main, title: 'Món Chính', subtitle: 'Main Courses', type: 'list',
+            items: [
+                { name: 'Sườn cừu nướng', price: '350.000đ', tag: 'Đặc biệt', icon: ICONS.meat },
+                { name: 'Bò sốt tiêu', price: '320.000đ', tag: 'Đặc biệt', icon: ICONS.meat },
+                { name: 'Cá hồi áp chảo', price: '290.000đ', tag: '', icon: ICONS.fish },
+                { name: 'Gà nướng mật ong', price: '240.000đ', tag: '', icon: ICONS.meat },
+                { name: 'Risotto nấm', price: '210.000đ', tag: '', icon: ICONS.leaf },
+                { name: 'Mì Ý sốt kem', price: '175.000đ', tag: '', icon: ICONS.noodle },
+            ]
+        },
+        {
+            icon: ICONS.soup, title: 'Món Nước', subtitle: 'Noodle Soups', type: 'list',
+            items: [
+                { name: 'Lẩu Thái hải sản', price: '280.000đ', tag: 'Cho 2 người', icon: ICONS.fish },
+                { name: 'Phở bò tái', price: '85.000đ', tag: '', icon: ICONS.noodle },
+                { name: 'Bún bò Huế', price: '80.000đ', tag: 'Cay', icon: ICONS.noodle },
+                { name: 'Bún chả Hà Nội', price: '75.000đ', tag: '', icon: ICONS.noodle },
+                { name: 'Hủ tiếu Nam Vang', price: '75.000đ', tag: '', icon: ICONS.noodle },
+                { name: 'Mì Quảng', price: '70.000đ', tag: '', icon: ICONS.noodle },
+            ]
+        },
+        {
+            icon: ICONS.dessert, title: 'Tráng Miệng', subtitle: 'Desserts', type: 'list',
+            items: [
+                { name: 'Tiramisu', price: '75.000đ', tag: 'Best seller', icon: ICONS.coffee },
+                { name: 'Bánh mousse chanh dây', price: '70.000đ', tag: '', icon: ICONS.dessert },
+                { name: 'Panna cotta', price: '65.000đ', tag: '', icon: ICONS.dessert },
+                { name: 'Kem dừa', price: '55.000đ', tag: '', icon: ICONS.dessert },
+                { name: 'Bánh flan caramel', price: '50.000đ', tag: '', icon: ICONS.dessert },
+                { name: 'Chè thập cẩm', price: '40.000đ', tag: '', icon: ICONS.dessert },
+            ]
+        },
+        {
+            icon: ICONS.drink, title: 'Đồ Uống', subtitle: 'Beverages', type: 'list',
+            items: [
+                { name: 'Sinh tố bơ', price: '60.000đ', tag: '', icon: ICONS.cocktail },
+                { name: 'Cà phê muối', price: '55.000đ', tag: 'Hot', icon: ICONS.coffee },
+                { name: 'Trà đào cam sả', price: '50.000đ', tag: 'Best seller', icon: ICONS.coffee },
+                { name: 'Trà hoa cúc', price: '45.000đ', tag: '', icon: ICONS.coffee },
+                { name: 'Nước ép cam', price: '45.000đ', tag: '', icon: ICONS.cocktail },
+                { name: 'Cà phê sữa đá', price: '40.000đ', tag: '', icon: ICONS.coffee },
+            ]
+        },
+        {
+            icon: ICONS.wine, title: 'Đồ Uống Có Cồn', subtitle: 'Wines & Cocktails', type: 'list',
+            items: [
+                { name: 'Vang trắng Pháp', price: '130.000đ', tag: 'Ly', icon: ICONS.wine },
+                { name: 'Vang đỏ Chile', price: '120.000đ', tag: 'Ly', icon: ICONS.wine },
+                { name: 'Margarita', price: '105.000đ', tag: 'Cocktail', icon: ICONS.cocktail },
+                { name: 'Mojito', price: '95.000đ', tag: 'Cocktail', icon: ICONS.cocktail },
+                { name: 'Bia Craft IPA', price: '65.000đ', tag: '', icon: ICONS.cocktail },
+                { name: 'Bia Tiger', price: '35.000đ', tag: '', icon: ICONS.cocktail },
+            ]
+        },
+        {
+            icon: ICONS.heart, title: 'Lời Kết', subtitle: 'Thank you', type: 'intro',
+            content: { text1: 'Cảm ơn quý khách đã ghé thăm<br>và thưởng thức bữa ăn cùng chúng tôi.', ornament: '❖ ❖ ❖', text2: 'Hẹn gặp lại quý khách<br>trong những lần ghé thăm tiếp theo.' }
+        }
+    ];
+
+    function renderPage(data) {
+        if (!data) return '';
+        let html = `
+            <div class="page-head">
+                <div class="category-icon">${data.icon || ''}</div>
+                <h2>${data.title || ''}</h2>
+                <div class="sub">${data.subtitle || ''}</div>
+                <div class="rule"></div>
+            </div>
+        `;
+
+        if (data.type === 'intro' && data.content) {
+            html += `
+                <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,2vw,18px);text-align:center;color:#7c604a;padding:0 4%;">
+                    <p style="font-family:'Times New Roman', Times, serif; font-style:italic;font-size:clamp(14px,2.2vw,17px);line-height:1.8;color:#8a6c53;max-width:95%;">${data.content.text1 || ''}</p>
+                    <div style="font-size:clamp(12px,2.4vw,18px);color:#c5a888;letter-spacing:10px;">${data.content.ornament || ''}</div>
+                    <p style="font-family:'Times New Roman', Times, serif; font-style:italic;font-size:clamp(13px,2vw,16px);line-height:1.8;color:#8a6c53;max-width:95%;">${data.content.text2 || ''}</p>
+                </div>
+            `;
+        } else if (data.type === 'list' && data.items) {
+            html += `<div class="dish-list">`;
+            data.items.forEach(item => {
+                html += `
+                    <div class="dish">
+                        <div class="dish-icon">${item.icon || ''}</div>
+                        <span class="d-name">${item.name}${item.tag ? `<span class="dish-tag">${item.tag}</span>` : ''}</span>
+                        <span class="d-dots"></span>
+                        <span class="d-price">${item.price}</span>
+                    </div>
+                `;
+            });
+            html += `</div>`;
+        }
+        return html;
+    }
+
+    const scene = document.getElementById('bookScene');
+    const book = document.getElementById('book');
+    const closeBtn = document.getElementById('closeBtn');
+    const flipLayer = document.getElementById('flipLayer');
+    const flipFront = document.getElementById('flipFront');
+    const flipBack = document.getElementById('flipBack');
+    const flipShadow = document.getElementById('flipShadow');
+
+    const mobileFlipLayer = document.getElementById('mobileFlipLayer');
+    const mobileFlipFront = document.getElementById('mobileFlipFront');
+    const mobileFlipBack = document.getElementById('mobileFlipBack');
+
+    const pageLeftContentEl = document.getElementById('pageLeftContent');
+    const pageRightContentEl = document.getElementById('pageRightContent');
+    
+    const prevBtnLeft = document.getElementById('prevBtnLeft');
+    const nextBtnRight = document.getElementById('nextBtnRight');
+    const prevBtnRightMobile = document.getElementById('prevBtnRightMobile');
+    const spacerRight = document.getElementById('spacerRight');
+
+    let currentPage = 0;
+    let isOpen = false;
+    let isAnimating = false;
+    let isFlipping = false;
+    let isMobile = window.innerWidth <= 768;
+
+    window.addEventListener('resize', () => {
+        isMobile = window.innerWidth <= 768;
+        if (isOpen) renderSpread();
+    });
+
+    const totalPages = pagesData.length;
+
+    function renderSpread() {
+        if (isMobile) {
+            const data = pagesData[currentPage];
+            pageRightContentEl.innerHTML = renderPage(data);
+            
+            prevBtnRightMobile.classList.toggle('hidden', currentPage === 0);
+            nextBtnRight.classList.toggle('hidden', currentPage === totalPages - 1);
+            
+            spacerRight.style.display = 'none';
+            
+        } else {
+            const leftData = pagesData[currentPage];
+            const rightData = pagesData[currentPage + 1];
+
+            pageLeftContentEl.innerHTML = renderPage(leftData);
+            prevBtnLeft.classList.toggle('hidden', currentPage === 0);
+
+            if (rightData) {
+                pageRightContentEl.style.display = 'flex';
+                pageRightContentEl.innerHTML = renderPage(rightData);
+                nextBtnRight.classList.toggle('hidden', (currentPage + 2 >= totalPages));
+            } else {
+                pageRightContentEl.innerHTML = '';
+                nextBtnRight.classList.add('hidden');
+            }
+            
+            spacerRight.style.display = 'block';
+        }
+    }
+
+    function flipPage(direction) {
+        if (isFlipping) return;
+
+        let nextPageIndex = isMobile 
+            ? (direction === 'next' ? currentPage + 1 : currentPage - 1)
+            : (direction === 'next' ? currentPage + 2 : currentPage - 2);
+
+        if (nextPageIndex < 0 || nextPageIndex >= totalPages) return;
+
+        isFlipping = true;
+        
+        prevBtnLeft.style.pointerEvents = 'none';
+        nextBtnRight.style.pointerEvents = 'none';
+        if (prevBtnRightMobile) prevBtnRightMobile.style.pointerEvents = 'none';
+
+        if (isMobile) {
+            mobileFlipFront.innerHTML = renderPage(pagesData[currentPage]);
+            mobileFlipBack.innerHTML = renderPage(pagesData[nextPageIndex]);
+            
+            mobileFlipLayer.classList.add('active');
+            
+            requestAnimationFrame(() => {
+                mobileFlipLayer.style.animation = 'none';
+                void mobileFlipLayer.offsetWidth;
+                const animName = direction === 'next' ? 'mobileFlipNext' : 'mobileFlipPrev';
+                mobileFlipLayer.style.animation = `${animName} 0.85s cubic-bezier(0.45, 0.05, 0.2, 1) forwards`;
+            });
+
+            pageRightContentEl.innerHTML = renderPage(pagesData[nextPageIndex]);
+
+            setTimeout(() => {
+                mobileFlipLayer.classList.remove('active');
+                mobileFlipLayer.style.animation = '';
+                
+                currentPage = nextPageIndex;
+                isFlipping = false;
+                renderSpread();
+
+                prevBtnLeft.style.pointerEvents = 'auto';
+                nextBtnRight.style.pointerEvents = 'auto';
+                if (prevBtnRightMobile) prevBtnRightMobile.style.pointerEvents = 'auto';
+            }, 870);
+
+        } else {
+            const currentLeftData = pagesData[currentPage];
+            const currentRightData = pagesData[currentPage + 1];
+            const nextLeftData = pagesData[nextPageIndex];
+            const nextRightData = pagesData[nextPageIndex + 1];
+
+            if (direction === 'next') {
+                flipLayer.classList.add('from-right', 'active');
+                flipShadow.classList.add('from-right');
+
+                flipFront.innerHTML = renderPage(currentRightData);
+                flipBack.innerHTML = renderPage(nextLeftData);
+
+                flipFront.style.display = 'flex';
+                flipBack.style.display = 'flex';
+
+                requestAnimationFrame(() => {
+                    flipLayer.style.animation = 'none';
+                    flipShadow.style.animation = 'none';
+                    void flipLayer.offsetWidth;
+                    flipLayer.style.animation = 'flipRightToLeft 0.85s cubic-bezier(0.45, 0.05, 0.2, 1) forwards';
+                    flipShadow.style.animation = 'shadowFadeIn 0.85s ease forwards';
+                });
+
+                pageRightContentEl.innerHTML = renderPage(nextRightData);
+
+                setTimeout(() => {
+                    pageLeftContentEl.innerHTML = renderPage(nextLeftData);
+                    
+                    flipLayer.classList.remove('active', 'from-right');
+                    flipLayer.style.animation = '';
+                    flipShadow.classList.remove('from-right');
+                    flipShadow.style.animation = '';
+                    flipShadow.style.opacity = '0';
+
+                    currentPage = nextPageIndex;
+                    isFlipping = false;
+                    renderSpread();
+                    
+                    prevBtnLeft.style.pointerEvents = 'auto';
+                    nextBtnRight.style.pointerEvents = 'auto';
+                }, 870);
+
+            } else {
+                flipLayer.classList.add('from-left', 'active');
+                flipShadow.classList.add('from-left');
+
+                flipFront.innerHTML = renderPage(currentLeftData);
+                flipBack.innerHTML = renderPage(nextRightData);
+
+                flipFront.style.display = 'flex';
+                flipBack.style.display = 'flex';
+
+                requestAnimationFrame(() => {
+                    flipLayer.style.animation = 'none';
+                    flipShadow.style.animation = 'none';
+                    void flipLayer.offsetWidth;
+                    flipLayer.style.animation = 'flipLeftToRight 0.85s cubic-bezier(0.45, 0.05, 0.2, 1) forwards';
+                    flipShadow.style.animation = 'shadowFadeIn 0.85s ease forwards';
+                });
+
+                pageLeftContentEl.innerHTML = renderPage(nextLeftData);
+
+                setTimeout(() => {
+                    pageRightContentEl.innerHTML = renderPage(nextRightData);
+
+                    flipLayer.classList.remove('active', 'from-left');
+                    flipLayer.style.animation = '';
+                    flipShadow.classList.remove('from-left');
+                    flipShadow.style.animation = '';
+                    flipShadow.style.opacity = '0';
+
+                    currentPage = nextPageIndex;
+                    isFlipping = false;
+                    renderSpread();
+
+                    prevBtnLeft.style.pointerEvents = 'auto';
+                    nextBtnRight.style.pointerEvents = 'auto';
+                }, 870);
+            }
+        }
+    }
+
+    function openBook() {
+        if (isOpen || isAnimating) return;
+        isAnimating = true;
+        isOpen = true;
+        scene.classList.add('opened');
+        currentPage = 0;
+        renderSpread();
+        setTimeout(() => { isAnimating = false; }, 900);
+    }
+
+    function closeBook() {
+        if (!isOpen || isAnimating || isFlipping) return;
+        isAnimating = true;
+        isOpen = false;
+        scene.classList.remove('opened');
+        setTimeout(() => { isAnimating = false; }, 900);
+    }
+
+    // Sự kiện
+    book.addEventListener('click', function (e) {
+        if (e.target.closest('.close-btn') || e.target.closest('.nav-btn')) return;
+        if (!isOpen) openBook();
+    });
+
+    prevBtnLeft.addEventListener('click', (e) => { e.stopPropagation(); flipPage('prev'); });
+    nextBtnRight.addEventListener('click', (e) => { e.stopPropagation(); flipPage('next'); });
+    if (prevBtnRightMobile) {
+        prevBtnRightMobile.addEventListener('click', (e) => { e.stopPropagation(); flipPage('prev'); });
+    }
+
+    closeBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        closeBook();
+    });
+
+    document.addEventListener('keydown', function (e) {
+        if (!isOpen) return;
+        if (e.key === 'ArrowRight') flipPage('next');
+        else if (e.key === 'ArrowLeft') flipPage('prev');
+        else if (e.key === 'Escape') closeBook();
+    });
+
+    document.addEventListener('click', function (e) {
+        if (isOpen && !book.contains(e.target)) closeBook();
+    });
+
+    document.querySelector('.book-pages').addEventListener('click', function (e) {
+        e.stopPropagation();
+    });
+
+    let touchStartX = 0, touchStartY = 0;
+    document.querySelector('.book-pages').addEventListener('touchstart', function (e) {
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+
+    document.querySelector('.book-pages').addEventListener('touchend', function (e) {
+        if (!isOpen) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) {
+            if (dx < 0) flipPage('next');
+            else flipPage('prev');
+        }
+    }, { passive: true });
+
+    renderSpread();
+
+})();
+</script>
+</body>
+</html>
